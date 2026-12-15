@@ -5,6 +5,35 @@ All notable changes to NextCRM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0](https://github.com/pdovhomilja/nextcrm-app/compare/v0.51.0...v1.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **enrichment:** limit contact searches per user, end failed and cancelled runs ([#614](https://github.com/pdovhomilja/nextcrm-app/issues/614))
+
+### Added
+
+* **crm:** archived lead, opportunity, contract, product, target and target list pages with Restore ([#599](https://github.com/pdovhomilja/nextcrm-app/issues/599)) ([bb16886](https://github.com/pdovhomilja/nextcrm-app/commit/bb16886846cd4a6b9951f1c989d17f8a59c9e37e))
+* **i18n:** translate project, task, document, invoice and enrichment lists ([#604](https://github.com/pdovhomilja/nextcrm-app/issues/604)) ([9c920df](https://github.com/pdovhomilja/nextcrm-app/commit/9c920dfb5eea87347f9f3647755f45ec2e9d24a1))
+* **i18n:** translate the admin tables (slice 2c) ([#612](https://github.com/pdovhomilja/nextcrm-app/issues/612)) ([e40091f](https://github.com/pdovhomilja/nextcrm-app/commit/e40091ff239e56b6d8ed189fd2f6a73865d0cd57))
+* **i18n:** translate the mail screen, mail accounts and reports (slice 2d) ([#615](https://github.com/pdovhomilja/nextcrm-app/issues/615)) ([1ce886a](https://github.com/pdovhomilja/nextcrm-app/commit/1ce886a084d657f564ec834e7bc3cacc2682ed6c))
+
+
+### Fixed
+
+* **admin:** invoice series, replacing CRM settings values, audit log filters ([#613](https://github.com/pdovhomilja/nextcrm-app/issues/613)) ([c702de4](https://github.com/pdovhomilja/nextcrm-app/commit/c702de4d58a61c3d60d17d38698a1817c9b12b79))
+* **campaigns:** lock until the last follow-up is out, honour spam complaints ([#610](https://github.com/pdovhomilja/nextcrm-app/issues/610)) ([9451277](https://github.com/pdovhomilja/nextcrm-app/commit/945127717db88e0a3df24c5db619783a39c60002))
+* **campaigns:** skip archived targets and target lists when sending ([#608](https://github.com/pdovhomilja/nextcrm-app/issues/608)) ([d780e17](https://github.com/pdovhomilja/nextcrm-app/commit/d780e17b294eff3e5c105d31b11c7b9a0a590cd8))
+* deduplicate email suppression lookups during import ([#271](https://github.com/pdovhomilja/nextcrm-app/issues/271)) ([#588](https://github.com/pdovhomilja/nextcrm-app/issues/588)) ([955c9cd](https://github.com/pdovhomilja/nextcrm-app/commit/955c9cdd21720df12a18ef6d8e8030566f75828c))
+* **enrichment:** bulk target enrichment fills only the chosen fields ([#609](https://github.com/pdovhomilja/nextcrm-app/issues/609)) ([907f60e](https://github.com/pdovhomilja/nextcrm-app/commit/907f60ef62b8b9f579b48be8337005c4f3d9c8ad))
+* **enrichment:** limit contact searches per user, end failed and cancelled runs ([#614](https://github.com/pdovhomilja/nextcrm-app/issues/614)) ([f2f536b](https://github.com/pdovhomilja/nextcrm-app/commit/f2f536b547c67bd4983b0ed0a281ede4544f4745))
+* **enrichment:** limit paid agent runs per user and stop for archived targets ([#611](https://github.com/pdovhomilja/nextcrm-app/issues/611)) ([7153a32](https://github.com/pdovhomilja/nextcrm-app/commit/7153a3206aca697fb719d92961519a8a2618d7c1))
+* **invoices:** PDF fonts, PDF language per invoice, and kept versions on regenerate ([#606](https://github.com/pdovhomilja/nextcrm-app/issues/606)) ([136a61d](https://github.com/pdovhomilja/nextcrm-app/commit/136a61d9242e65ae683de9686d0edd8b1b4e526a))
+* list errors, statuses, targets CSV and Czech formatting ([#603](https://github.com/pdovhomilja/nextcrm-app/issues/603)) ([69365b3](https://github.com/pdovhomilja/nextcrm-app/commit/69365b38d820d551bb4e9de7f454db2b59c56858))
+* refused mail, Odoo contact matching and Odoo key format ([#602](https://github.com/pdovhomilja/nextcrm-app/issues/602)) ([48b2203](https://github.com/pdovhomilja/nextcrm-app/commit/48b220380e4c087dd663ff34026f811fe5fe9a1f))
+* treat a mail Resend refused as not sent, everywhere ([#607](https://github.com/pdovhomilja/nextcrm-app/issues/607)) ([181f928](https://github.com/pdovhomilja/nextcrm-app/commit/181f9284c3cd37a600a54b3f57155c077a604b6c))
+
 ## [0.51.0](https://github.com/pdovhomilja/nextcrm-app/compare/v0.50.0...v0.51.0) (2026-12-13)
 
 
