@@ -5,7 +5,7 @@ name: Probe
 # built and deployed only on a release (release-please.yml).
 on:
   push:
-    branches: [ci-temp/opportunity-amounts-probe-main]
+    branches: [ci-temp/opportunity-amounts-probe-main-2]
 
 concurrency:
   group: probe-${{ github.ref }}

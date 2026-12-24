@@ -5,11 +5,13 @@ import { Pool } from "pg";
 const ID = "7f1f4a0e-3c55-4a2b-9d57-0c8f6f0f2b11";
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 test.afterAll(() => pool.end());
-test.describe.configure({ mode: "serial", retries: 0, timeout: 240_000 });
+test.describe.configure({ retries: 0, timeout: 240_000 });
+test.use({ actionTimeout: 20_000 });
 
 const seed = async (budget: string, revenue: string) => {
   await pool.query(`DELETE FROM "crm_Opportunities" WHERE id = $1`, [ID]);
-  await pool.query(`INSERT INTO "crm_Opportunities" (id, name, close_date, budget, expected_revenue, status, "updatedAt") VALUES ($1, 'Probe', now() + interval '30 days', $2, $3, 'ACTIVE', now())`, [ID, budget, revenue]);
+  await pool.query(`INSERT INTO "crm_Opportunities" (id, name, close_date, budget, expected_revenue, status, "updatedAt", account, assigned_to, "createdBy", sales_stage, type)
+    SELECT $1, 'Probe', now() + interval '30 days', $2, $3, 'ACTIVE', now(), account, assigned_to, "createdBy", sales_stage, type FROM "crm_Opportunities" WHERE name = 'Seed Demo Opportunity' LIMIT 1`, [ID, budget, revenue]);
 };
 const row = async (where: string, value: string) =>
   (await pool.query(`SELECT budget::text, expected_revenue::text FROM "crm_Opportunities" WHERE ${where} = $1`, [value])).rows[0];
