@@ -1,0 +1,77 @@
+name: Probe
+
+# Not on push to main: branch protection requires PRs to be up to date with
+# main, so the PR run already tested exactly what lands there. Images are
+# built and deployed only on a release (release-please.yml).
+on:
+  push:
+    branches: [ci-temp/opportunity-amounts-faults]
+
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Inert dummy env shared by every job. Module-level code (OpenAI client in
+# /api/inngest, better-auth, minio, …) reads these at import, so typecheck,
+# tests and next build all need them present. Nothing here is a real
+# credential. DATABASE_URL points at the per-job postgres service where one
+# exists; in `fast` nothing connects (all unit tests mock prisma).
+env:
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nextcrm_ci
+  BETTER_AUTH_SECRET: ci-only-dummy-secret-not-used-anywhere
+  BETTER_AUTH_URL: http://localhost:3000
+  JWT_SECRET: ci-only-dummy-secret-not-used-anywhere
+  EMAIL_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  EMAIL_FROM: ci@example.com
+  EMAIL_HOST: smtp.example.com
+  EMAIL_USERNAME: ci
+  EMAIL_PASSWORD: ci
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_APP_NAME: NextCRM-CI
+  INNGEST_ID: nextcrm-ci
+  INNGEST_APP_NAME: NextCRM-CI
+  INNGEST_EVENT_KEY: ci-dummy-event-key
+  INNGEST_SIGNING_KEY: ci-dummy-signing-key
+  INNGEST_BASE_URL: http://localhost:8288
+  MINIO_ENDPOINT: http://localhost:9000
+  MINIO_PORT: "9000"
+  MINIO_BUCKET: ci
+  MINIO_USE_SSL: "false"
+  MINIO_ACCESS_KEY: ci
+  MINIO_SECRET_KEY: ci
+  OPENAI_API_KEY: sk-ci-dummy-not-a-real-key
+  ANTHROPIC_API_KEY: sk-ant-ci-dummy-not-a-real-key
+  RESEND_API_KEY: re_ci_dummy_not_a_real_key
+  E2B_API_KEY: e2b_ci_dummy
+  FIRECRAWL_API_KEY: fc-ci-dummy
+  NEXTCRM_TOKEN: ci-dummy-token
+  GOOGLE_ID: ci-dummy
+  GOOGLE_SECRET: ci-dummy
+  GITHUB_ID: ci-dummy
+  GITHUB_SECRET: ci-dummy
+  IMAP_HOST: imap.example.com
+  IMAP_PORT: "993"
+  IMAP_USER: ci
+  IMAP_PASSWORD: ci
+
+jobs:
+  # Cheap gate with no services: a typo or failing unit test costs ~1 minute
+  # here instead of spinning up the database-backed jobs below.
+  fast:
+    name: Deliberate faults
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: node faults.mjs
+
