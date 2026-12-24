@@ -5,7 +5,7 @@ name: Probe
 # built and deployed only on a release (release-please.yml).
 on:
   push:
-    branches: [ci-temp/opportunity-amounts-probe-fix]
+    branches: [ci-temp/opportunity-amounts-probe-fix-2]
 
 concurrency:
   group: probe-${{ github.ref }}
@@ -60,21 +60,6 @@ env:
 jobs:
   # Cheap gate with no services: a typo or failing unit test costs ~1 minute
   # here instead of spinning up the database-backed jobs below.
-  fast:
-    name: Deliberate faults
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec prisma generate
-      - run: node faults.mjs
-
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-24.04  # Playwright has no chromium build for ubuntu-latest (26.04) yet
