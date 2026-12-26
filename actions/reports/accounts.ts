@@ -66,6 +66,21 @@ export async function getTopAccountsByRevenue(
   return { rows, unclear };
 }
 
+/**
+ * The head count at the start of a free text ("1,000", "150 employees"), NaN when there is none or it is unclear.
+ * normalizeAmount refuses "1,000" and "1.200", because a price can have decimals. A number of people can only mean
+ * thousands. A range or a plus sign means more than the first number: "50-200" is above 50, "500+" above 500.
+ */
+function headCount(text: string): number {
+  const trimmed = text.trim();
+  const typed = trimmed.match(/^\d[\d.,\s'’]*/)?.[0] ?? "";
+  const rest = trimmed.slice(typed.length);
+  if (/^(k|m|thousand|million)\b/i.test(rest)) return NaN; // "10k" is not 10 people
+  const amount = normalizeAmount(typed.trim().replace(/^([1-9]\d{0,2})[.,](\d{3})$/, "$1$2"));
+  const count = amount ? Math.trunc(Number(amount)) : NaN;
+  return /^(\+|[-–]\s*\d)/.test(rest) ? count + 1 : count;
+}
+
 export async function getAccountsBySize(
   filters: ReportFilters,
   scope: ReportScope = DEFAULT_SCOPE,
@@ -85,10 +100,9 @@ export async function getAccountsBySize(
   const counts: Record<string, number> = {};
   for (const r of ranges) counts[r.label] = 0;
   for (const a of accounts) {
-    const emp = parseInt(a.employees ?? "", 10);
-    if (isNaN(emp)) { counts["Unknown"]++; continue; }
+    const emp = headCount(a.employees ?? "");
     const range = ranges.find((r) => emp >= r.min && emp <= r.max);
-    if (range) counts[range.label]++;
+    counts[range?.label ?? "Unknown"]++;
   }
   const result: ChartDataPoint[] = [];
   for (const key of Object.keys(counts)) {

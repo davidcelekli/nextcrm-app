@@ -86,5 +86,46 @@ describe("accounts report actions", () => {
       expect(result).toContainEqual(expect.objectContaining({ name: "1-10" }));
       expect(result).toContainEqual(expect.objectContaining({ name: "11-50" }));
     });
+
+    const sizes = (texts: (string | null)[]) => {
+      (prismadb.crm_Accounts.findMany as jest.Mock).mockResolvedValue(texts.map((employees) => ({ employees })));
+      return getAccountsBySize(baseFilters);
+    };
+
+    it.each([
+      // thousands separators
+      ["1,000", "500+"], ["1.200", "500+"], ["1 000", "500+"], ["1\u00a0000", "500+"], ["1'000", "500+"], ["1,250,000", "500+"],
+      // a range, or "and more": above its first number
+      ["1-10", "1-10"], ["11-50", "11-50"], ["51-200", "51-200"], ["51 – 200", "51-200"], ["201-500", "201-500"],
+      ["50-200", "51-200"], ["500-1,000", "500+"], ["1,000-5,000", "500+"], ["500+", "500+"], ["10,001+ employees", "500+"],
+      // text after the number, a part-time share
+      ["150 employees", "51-200"], ["1,200 people", "500+"], ["12.5", "11-50"], ["12,5", "11-50"], ["10.5", "1-10"],
+      // no head count, or not a clear one
+      ["0", "Unknown"], ["-5", "Unknown"], ["", "Unknown"], ["  ", "Unknown"], ["n/a", "Unknown"], ["~250", "Unknown"],
+      ["approx. 40", "Unknown"], ["under 500", "Unknown"], ["10k", "Unknown"], ["10 thousand", "Unknown"], ["2M", "Unknown"],
+      ["2.1 million", "Unknown"], ["1,25,000", "Unknown"],
+    ])("counts %j in %s", async (text, range) => {
+      expect(await sizes([text])).toEqual([{ name: range, Number: 1 }]);
+    });
+
+    it("puts every account in one range, with the same edges", async () => {
+      const texts = ["1", "10", "11", "50", "51", "200", "201", "500", "501", "1,000", "20000", "0", "-1", "-5", "10k", "", null];
+      const result = await sizes(texts);
+      expect(result).toEqual([
+        { name: "1-10", Number: 2 },
+        { name: "11-50", Number: 2 },
+        { name: "51-200", Number: 2 },
+        { name: "201-500", Number: 2 },
+        { name: "500+", Number: 3 },
+        { name: "Unknown", Number: 6 },
+      ]);
+      expect(result.reduce((sum, r) => sum + r.Number, 0)).toBe(texts.length);
+    });
+
+    it("stays fast on a long run of spaces", async () => {
+      const start = performance.now();
+      expect(await sizes(["1" + " ".repeat(50_000) + "x"])).toEqual([{ name: "1-10", Number: 1 }]);
+      expect(performance.now() - start).toBeLessThan(500);
+    });
   });
 });
